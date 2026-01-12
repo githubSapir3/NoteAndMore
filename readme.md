@@ -37,7 +37,7 @@ A comprehensive task management system backend built with Node.js, Express, and 
 - Task management with priorities and categories
 - Event scheduling and calendar management
 - Contact management with call history
-- Shopping lists with item tracking
+- Shopping lists with item tracking  NOT WORKING!!
 - Inspiration quotes system
 - User preferences and profile management
 - RESTful API design with comprehensive validation

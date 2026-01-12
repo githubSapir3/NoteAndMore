@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const path = require("path");
 require("dotenv").config();
 
 // Import routes
@@ -16,7 +17,7 @@ const categoryRoutes = require("./routes/categories");
 const userRoutes = require("./routes/users");
 const adminRoutes = require("./routes/admin");
 const communityEventRoutes = require("./routes/communityEvents");
-const stickerRoutes = require('./routes/stickerAPI');
+const stickerRoutes = require("./routes/stickerAPI");
 // Import Swagger configuration
 const { swaggerUi, specs: swaggerSpec } = require("./utils/swagger");
 
@@ -40,21 +41,24 @@ app.use(
       "http://localhost:5174", // Vite fallback port
     ],
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
     optionsSuccessStatus: 200, // Some legacy browsers choke on 204
   })
 );
 
 // Additional CORS headers for preflight requests
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', req.headers.origin);
-  res.header('Access-Control-Allow-Credentials', true);
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-  
+  res.header("Access-Control-Allow-Origin", req.headers.origin);
+  res.header("Access-Control-Allow-Credentials", true);
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+  );
+
   // Handle preflight requests
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     res.sendStatus(200);
   } else {
     next();
@@ -64,21 +68,21 @@ app.use((req, res, next) => {
 // Rate limiting - more generous for development
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // Stricter in production
+  max: process.env.NODE_ENV === "production" ? 100 : 1000, // Stricter in production
   message: "Too many requests from this IP, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // Don't count successful requests
   skip: (req) => {
     // Skip rate limiting for health checks and OPTIONS requests
-    return req.path === '/api/health' || req.method === 'OPTIONS';
-  }
+    return req.path === "/api/health" || req.method === "OPTIONS";
+  },
 });
 
 // Stricter rate limiting for authentication endpoints
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'production' ? 20 : 100, // Stricter in production
+  max: process.env.NODE_ENV === "production" ? 20 : 100, // Stricter in production
   message: "Too many authentication attempts, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,
@@ -93,21 +97,29 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Serve static files from uploads folder
-app.use('/uploads', express.static('uploads'));
+app.use("/uploads", express.static("uploads"));
+
+// Serve static files from the frontend build directory
+app.use(express.static(path.join(__dirname, "public")));
+
+// Fallback for SPA (Single Page Application)
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 // Logging middleware
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  
+
   // Debug CORS issues
-  if (req.method === 'OPTIONS') {
-    console.log('🔍 CORS Preflight Request:', {
+  if (req.method === "OPTIONS") {
+    console.log("🔍 CORS Preflight Request:", {
       origin: req.headers.origin,
-      method: req.headers['access-control-request-method'],
-      headers: req.headers['access-control-request-headers']
+      method: req.headers["access-control-request-method"],
+      headers: req.headers["access-control-request-headers"],
     });
   }
-  
+
   next();
 });
 
@@ -118,7 +130,7 @@ mongoose
     useUnifiedTopology: true,
     serverSelectionTimeoutMS: 30000,
     connectTimeoutMS: 30000,
-    socketTimeoutMS: 30000
+    socketTimeoutMS: 30000,
   })
   .then(() => {
     console.log("✅ Connected to MongoDB successfully");
@@ -126,8 +138,8 @@ mongoose
     console.log(`🌐 Host: ${mongoose.connection.host}`);
 
     // ===== START SERVER =====
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
       console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
       console.log(`📱 API URL: http://localhost:${PORT}/api`);
       console.log(`🏥 Health Check: http://localhost:${PORT}/api/health`);
@@ -136,48 +148,56 @@ mongoose
   })
   .catch((error) => {
     console.error("❌ MongoDB connection error:", error);
-    
+
     // More detailed error information
-    if (error.code === 'ETIMEOUT') {
+    if (error.code === "ETIMEOUT") {
       console.error("🔍 This is a DNS resolution timeout. Possible causes:");
       console.error("   - Check your internet connection");
       console.error("   - Verify the MongoDB Atlas cluster name is correct");
-      console.error("   - Check if your network/firewall is blocking the connection");
-      console.error("   - Ensure the MongoDB Atlas cluster is running and accessible");
+      console.error(
+        "   - Check if your network/firewall is blocking the connection"
+      );
+      console.error(
+        "   - Ensure the MongoDB Atlas cluster is running and accessible"
+      );
     }
-    
-    if (error.code === 'ENOTFOUND') {
-      console.error("🔍 DNS resolution failed. The cluster name might be incorrect.");
+
+    if (error.code === "ENOTFOUND") {
+      console.error(
+        "🔍 DNS resolution failed. The cluster name might be incorrect."
+      );
     }
-    
-    if (error.code === 'ECONNREFUSED') {
-      console.error("🔍 Connection refused. Check if the cluster is running and accessible.");
+
+    if (error.code === "ECONNREFUSED") {
+      console.error(
+        "🔍 Connection refused. Check if the cluster is running and accessible."
+      );
     }
-    
+
     console.error("💡 Troubleshooting steps:");
     console.error("   1. Verify your MONGODB_URI in .env file");
     console.error("   2. Check MongoDB Atlas cluster status");
     console.error("   3. Ensure your IP is whitelisted in Network Access");
     console.error("   4. Verify database user credentials");
-    
+
     process.exit(1);
   });
 
 // Add connection event listeners for better monitoring
-mongoose.connection.on('connected', () => {
-  console.log('🔄 Mongoose connected to MongoDB');
+mongoose.connection.on("connected", () => {
+  console.log("🔄 Mongoose connected to MongoDB");
 });
 
-mongoose.connection.on('error', (err) => {
-  console.error('❌ Mongoose connection error:', err);
+mongoose.connection.on("error", (err) => {
+  console.error("❌ Mongoose connection error:", err);
 });
 
-mongoose.connection.on('disconnected', () => {
-  console.log('🔌 Mongoose disconnected from MongoDB');
+mongoose.connection.on("disconnected", () => {
+  console.log("🔌 Mongoose disconnected from MongoDB");
 });
 
-mongoose.connection.on('reconnected', () => {
-  console.log('🔄 Mongoose reconnected to MongoDB');
+mongoose.connection.on("reconnected", () => {
+  console.log("🔄 Mongoose reconnected to MongoDB");
 });
 
 // ===== ROUTES =====

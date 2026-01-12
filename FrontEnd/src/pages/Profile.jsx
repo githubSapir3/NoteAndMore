@@ -8,7 +8,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  
+
   // Profile form data
   const [profileData, setProfileData] = useState({
     firstName: '',
@@ -16,7 +16,7 @@ const Profile = () => {
     username: '',
     email: ''
   });
-  
+
   // Preferences form data
   const [preferencesData, setPreferencesData] = useState({
     theme: 'light',
@@ -27,23 +27,23 @@ const Profile = () => {
       reminders: true
     }
   });
-  
+
   // Password change form data
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
-  
+
   // Account deactivation form data
   const [deactivationData, setDeactivationData] = useState({
     password: '',
     confirmDeactivation: ''
   });
-  
+
   // Form errors
   const [errors, setErrors] = useState({});
-  
+
   // User statistics
   const [userStats, setUserStats] = useState(null);
 
@@ -55,7 +55,7 @@ const Profile = () => {
         username: user.username || '',
         email: user.email || ''
       });
-      
+
       setPreferencesData({
         theme: user.preferences?.theme || 'light',
         language: user.preferences?.language || 'en',
@@ -65,7 +65,7 @@ const Profile = () => {
           reminders: user.preferences?.notifications?.reminders ?? true
         }
       });
-      
+
       // Load user statistics
       loadUserStats();
     }
@@ -195,7 +195,7 @@ const Profile = () => {
       } else {
         throw new Error('Unexpected response structure from profile update');
       }
-      
+
       await updateProfile(updatedUser);
       setSuccessMessage('Profile updated successfully!');
     } catch (error) {
@@ -274,7 +274,7 @@ const Profile = () => {
 
   const handleInputChange = (e, formType) => {
     const { name, value } = e.target;
-    
+
     if (formType === 'profile') {
       setProfileData(prev => ({ ...prev, [name]: value }));
     } else if (formType === 'preferences') {
@@ -287,7 +287,7 @@ const Profile = () => {
         [name]: value
       }));
     }
-    
+
     // Clear errors when user starts typing
     if (errors[name]) {
       setErrors(prev => ({
@@ -350,7 +350,7 @@ const Profile = () => {
           ✅ {successMessage}
         </div>
       )}
-      
+
       {errorMessage && (
         <div style={{
           padding: '1rem',
@@ -365,9 +365,9 @@ const Profile = () => {
         </div>
       )}
 
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: '300px 1fr', 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '300px 1fr',
         gap: '2rem'
       }}>
         {/* Left Sidebar - Navigation */}
@@ -410,7 +410,7 @@ const Profile = () => {
                   background: 'linear-gradient(45deg, rgba(255,255,255,0.1), transparent)',
                   borderRadius: '50%'
                 }} />
-                
+
                 {/* User initials */}
                 <span style={{ position: 'relative', zIndex: 1 }}>
                   {user.firstName?.[0]?.toUpperCase() || 'U'}{user.lastName?.[0]?.toUpperCase() || ''}
@@ -445,26 +445,26 @@ const Profile = () => {
               </div>
             </div>
 
-            <h3 style={{ 
-              textAlign: 'center', 
+            <h3 style={{
+              textAlign: 'center',
               marginBottom: '0.5rem',
               color: '#0f172a',
               fontWeight: '700'
             }}>
               {user.firstName} {user.lastName}
             </h3>
-            
-            <p style={{ 
-              textAlign: 'center', 
+
+            <p style={{
+              textAlign: 'center',
               color: '#475569',
               marginBottom: '1rem',
               fontSize: '0.9rem'
             }}>
               {user.email}
             </p>
-            
+
             {user.role && (
-              <div style={{ 
+              <div style={{
                 textAlign: 'center',
                 marginBottom: '1rem'
               }}>
@@ -480,11 +480,11 @@ const Profile = () => {
                 }}>
                   {user.role}
                 </span>
-            </div>
-          )}
-          
-            <div style={{ 
-              fontSize: '0.8rem', 
+              </div>
+            )}
+
+            <div style={{
+              fontSize: '0.8rem',
               color: '#475569',
               textAlign: 'center'
             }}>
@@ -504,9 +504,9 @@ const Profile = () => {
               transition: 'all 300ms ease-in-out',
               animation: 'fadeIn 0.8s ease-out 0.6s both'
             }}
-            className="card-hover"
+              className="card-hover"
             >
-              <h4 style={{ 
+              <h4 style={{
                 marginBottom: '1.5rem',
                 color: '#1e293b',
                 fontWeight: '800',
@@ -515,11 +515,11 @@ const Profile = () => {
               }}>
                 📊 Account Statistics
               </h4>
-              
+
               <div style={{ fontSize: '1rem' }}>
-                <div style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '1rem',
                   marginBottom: '1rem',
@@ -530,10 +530,10 @@ const Profile = () => {
                   <span style={{ color: '#64748b', fontWeight: '600' }}>Account Age</span>
                   <span style={{ color: '#1e293b', fontWeight: '700' }}>{userStats.accountAge} days</span>
                 </div>
-                
-                <div style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '1rem',
                   marginBottom: '1rem',
@@ -546,10 +546,10 @@ const Profile = () => {
                     {userStats.lastLogin ? new Date(userStats.lastLogin).toLocaleDateString() : 'Never'}
                   </span>
                 </div>
-                
-                <div style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '1rem',
                   background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05))',
@@ -557,9 +557,9 @@ const Profile = () => {
                   border: '1px solid rgba(59, 130, 246, 0.1)'
                 }}>
                   <span style={{ color: '#64748b', fontWeight: '600' }}>Email Verified</span>
-                  <span style={{ 
-                    color: userStats.emailVerified ? '#059669' : '#dc2626', 
-                    fontWeight: '700' 
+                  <span style={{
+                    color: userStats.emailVerified ? '#059669' : '#dc2626',
+                    fontWeight: '700'
                   }}>
                     {userStats.emailVerified ? '✅ Yes' : '❌ No'}
                   </span>
@@ -601,23 +601,22 @@ const Profile = () => {
                   width: '100%',
                   padding: '1rem 1.5rem',
                   marginBottom: '0.75rem',
-                  background: activeTab === tab.id 
-                    ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)' 
+                  background: activeTab === tab.id
+                    ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
                     : 'rgba(59, 130, 246, 0.1)',
                   color: activeTab === tab.id ? 'white' : '#3b82f6',
-                  border: 'none',
+                  border: activeTab === tab.id ? 'none' : '2px solid rgba(59, 130, 246, 0.2)', // Keep only one border definition
                   borderRadius: '1rem',
                   fontSize: '1rem',
                   fontWeight: '600',
                   cursor: 'pointer',
                   transition: 'all 300ms ease-in-out',
-                  border: activeTab === tab.id ? 'none' : '2px solid rgba(59, 130, 246, 0.2)',
-                  boxShadow: activeTab === tab.id 
-                    ? '0 10px 25px rgba(59, 130, 246, 0.3)' 
+                  boxShadow: activeTab === tab.id
+                    ? '0 10px 25px rgba(59, 130, 246, 0.3)'
                     : '0 4px 15px rgba(59, 130, 246, 0.1)'
                 }}
                 className="tab-button"
-                >
+              >
                 <span style={{ marginRight: '0.75rem' }}>{tab.icon}</span>
                 {tab.name}
               </button>
@@ -639,7 +638,7 @@ const Profile = () => {
           {/* Profile Tab */}
           {activeTab === 'profile' && (
             <div>
-              <h3 style={{ 
+              <h3 style={{
                 marginBottom: '2rem',
                 color: '#1e293b',
                 fontWeight: '800',
@@ -648,13 +647,13 @@ const Profile = () => {
               }}>
                 ✏️ Edit Profile
               </h3>
-              
+
               <form onSubmit={handleProfileSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
                   <div>
-                    <label htmlFor="firstName" style={{ 
-                      display: 'block', 
-                      marginBottom: '0.75rem', 
+                    <label htmlFor="firstName" style={{
+                      display: 'block',
+                      marginBottom: '0.75rem',
                       fontWeight: '700',
                       color: '#374151',
                       fontSize: '1rem'
@@ -688,9 +687,9 @@ const Profile = () => {
                       }}
                     />
                     {errors.firstName && (
-                      <div style={{ 
-                        color: '#ef4444', 
-                        fontSize: '0.875rem', 
+                      <div style={{
+                        color: '#ef4444',
+                        fontSize: '0.875rem',
                         marginTop: '0.5rem',
                         fontWeight: '500'
                       }}>
@@ -700,9 +699,9 @@ const Profile = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="lastName" style={{ 
-                      display: 'block', 
-                      marginBottom: '0.75rem', 
+                    <label htmlFor="lastName" style={{
+                      display: 'block',
+                      marginBottom: '0.75rem',
                       fontWeight: '700',
                       color: '#374151',
                       fontSize: '1rem'
@@ -736,9 +735,9 @@ const Profile = () => {
                       }}
                     />
                     {errors.lastName && (
-                      <div style={{ 
-                        color: '#ef4444', 
-                        fontSize: '0.875rem', 
+                      <div style={{
+                        color: '#ef4444',
+                        fontSize: '0.875rem',
                         marginTop: '0.5rem',
                         fontWeight: '500'
                       }}>
@@ -750,9 +749,9 @@ const Profile = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
                   <div>
-                    <label htmlFor="username" style={{ 
-                      display: 'block', 
-                      marginBottom: '0.75rem', 
+                    <label htmlFor="username" style={{
+                      display: 'block',
+                      marginBottom: '0.75rem',
                       fontWeight: '700',
                       color: '#374151',
                       fontSize: '1rem'
@@ -786,17 +785,17 @@ const Profile = () => {
                       }}
                     />
                     {errors.username && (
-                      <div style={{ 
-                        color: '#ef4444', 
-                        fontSize: '0.875rem', 
+                      <div style={{
+                        color: '#ef4444',
+                        fontSize: '0.875rem',
                         marginTop: '0.5rem',
                         fontWeight: '500'
                       }}>
                         {errors.username}
                       </div>
                     )}
-                    <small style={{ 
-                      color: '#64748b', 
+                    <small style={{
+                      color: '#64748b',
                       fontSize: '0.875rem',
                       marginTop: '0.5rem',
                       display: 'block'
@@ -806,9 +805,9 @@ const Profile = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="email" style={{ 
-                      display: 'block', 
-                      marginBottom: '0.75rem', 
+                    <label htmlFor="email" style={{
+                      display: 'block',
+                      marginBottom: '0.75rem',
                       fontWeight: '700',
                       color: '#374151',
                       fontSize: '1rem'
@@ -842,17 +841,17 @@ const Profile = () => {
                       }}
                     />
                     {errors.email && (
-                      <div style={{ 
-                        color: '#ef4444', 
-                        fontSize: '0.875rem', 
+                      <div style={{
+                        color: '#ef4444',
+                        fontSize: '0.875rem',
                         marginTop: '0.5rem',
                         fontWeight: '500'
                       }}>
                         {errors.email}
                       </div>
                     )}
-                    <small style={{ 
-                      color: '#64748b', 
+                    <small style={{
+                      color: '#64748b',
                       fontSize: '0.875rem',
                       marginTop: '0.5rem',
                       display: 'block'
@@ -908,7 +907,7 @@ const Profile = () => {
               boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
               border: '1px solid #e2e8f0'
             }}>
-              <h3 style={{ 
+              <h3 style={{
                 marginBottom: '1.5rem',
                 color: '#0f172a',
                 fontWeight: '700',
@@ -916,7 +915,7 @@ const Profile = () => {
               }}>
                 User Preferences
               </h3>
-              
+
               <form onSubmit={handlePreferencesSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
                   <div>
@@ -1033,7 +1032,7 @@ const Profile = () => {
               boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
               border: '1px solid #e2e8f0'
             }}>
-              <h3 style={{ 
+              <h3 style={{
                 marginBottom: '1.5rem',
                 color: '#0f172a',
                 fontWeight: '700',
@@ -1041,7 +1040,7 @@ const Profile = () => {
               }}>
                 Change Password
               </h3>
-              
+
               <form onSubmit={handlePasswordSubmit}>
                 <div style={{ marginBottom: '1rem' }}>
                   <label htmlFor="currentPassword" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
@@ -1164,14 +1163,14 @@ const Profile = () => {
                 padding: '1.5rem',
                 marginBottom: '2rem'
               }}>
-                <h4 style={{ 
+                <h4 style={{
                   color: '#dc2626',
                   marginBottom: '0.5rem',
                   fontWeight: '600'
                 }}>
                   ⚠️ Account Deactivation
                 </h4>
-                <p style={{ 
+                <p style={{
                   color: '#dc2626',
                   fontSize: '0.9rem',
                   margin: 0
@@ -1179,7 +1178,7 @@ const Profile = () => {
                   This action will deactivate your account. You will be logged out and unable to access your account until reactivation.
                 </p>
               </div>
-              
+
               <form onSubmit={handleDeactivationSubmit}>
                 <div style={{ marginBottom: '1rem' }}>
                   <label htmlFor="deactivationPassword" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
@@ -1252,8 +1251,8 @@ const Profile = () => {
                   }}
                 >
                   {loading ? 'Deactivating...' : 'Deactivate Account'}
-            </button>
-          </form>
+                </button>
+              </form>
             </div>
           )}
         </div>
